@@ -31,6 +31,14 @@ const Body = z.object({
 const MODE_LABEL: Record<PayMode, string> = { upi: "UPI (full, online)", cod: "Pay on delivery", advance: "Advance online, balance before dispatch" };
 
 export async function POST(req: Request) {
+  try {
+    return await checkout(req);
+  } catch {
+    return Response.json({ error: { code: "unavailable", message: "Our order desk is not answering right now. Try again in a minute; you will not be charged twice.", retryable: true } }, { status: 503 });
+  }
+}
+
+async function checkout(req: Request) {
   if (!allow(`co:${clientKey(req)}`, 12, 60_000)) return Response.json({ error: { code: "rate_limited", message: "Too many attempts. Wait a minute and try again." } }, { status: 429 });
   const parsed = Body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return Response.json({ error: { code: "invalid", message: firstIssue(parsed.error) } }, { status: 422 });

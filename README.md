@@ -47,7 +47,7 @@ Without a key, `CATALOG_FIXTURE=1` builds from the committed catalogue snapshot 
 
 ## Tests
 
-- `npm test`: 70 Vitest unit tests for money/GST/EMI, cart maths, idempotent checkout against a fake furniture-ms (retries, parallel double-clicks, 409 out of stock), webhook HMAC, sealed cookies/tokens, the sandbox gateway, catalogue enrichment, delivery zones and dates, and all four AI engines on the real catalogue snapshot.
+- `npm test`: 74 Vitest unit tests for the furniture-ms client (retries, no POST retry),  money/GST/EMI, cart maths, idempotent checkout against a fake furniture-ms (retries, parallel double-clicks, 409 out of stock), webhook HMAC, sealed cookies/tokens, the sandbox gateway, catalogue enrichment, delivery zones and dates, and all four AI engines on the real catalogue snapshot.
 - `npm run test:e2e`: 14 Playwright tests × 2 projects (desktop Chrome and Pixel 7): browse → filter → PDP → variant → pincode → add to cart → checkout → sandbox UPI → the order verified in furniture-ms → cancelled; made-to-order advance; pay on delivery; stock limits; search, planner, quiz, wishlist/compare, SEO tags, sitemap/robots, legal pages, reduced motion, webhook rejection. Every test order is cancelled.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, unit, build, E2E on `next start` (order tests skip without a back office). `e2e-production.yml` runs the full suite, including real sandbox orders, against the live site from GitHub's network.
 

@@ -19,7 +19,9 @@ export function CartDrawer() {
     const ctl = new AbortController();
     fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cart }), signal: ctl.signal })
       .then((r) => r.json())
-      .then((j: { priced: PricedCartView }) => setPriced(j.priced))
+      .then((j: { priced?: PricedCartView }) => {
+        if (j.priced) setPriced(j.priced);
+      })
       .catch(() => {});
     return () => ctl.abort();
   }, [drawer.open, cart]);

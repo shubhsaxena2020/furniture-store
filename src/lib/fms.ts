@@ -40,7 +40,24 @@ function config() {
 
 type Init = { method?: "GET" | "POST"; body?: unknown; idempotencyKey?: string; revalidate?: number | false; tags?: string[]; timeoutMs?: number };
 
+/**
+ * GETs are idempotent, so a timeout or a 5xx from a cold back office is retried once. POSTs are not
+ * retried here: the caller retries them with the same Idempotency-Key.
+ */
 export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ status: number; data: T; replayed: boolean }> {
+  const method = init.method ?? "GET";
+  if (method !== "GET") return fmsFetchOnce<T>(path, init);
+  try {
+    return await fmsFetchOnce<T>(path, init);
+  } catch (e) {
+    const err = e as FmsError;
+    if (!(err instanceof FmsError) || err.code === "not_configured" || (err.status < 500 && err.code !== "unreachable")) throw e;
+    await new Promise((r) => setTimeout(r, 600));
+    return fmsFetchOnce<T>(path, init);
+  }
+}
+
+async function fmsFetchOnce<T>(path: string, init: Init = {}): Promise<{ status: number; data: T; replayed: boolean }> {
   const { base, key } = config();
   const method = init.method ?? "GET";
   const headers: Record<string, string> = { authorization: `Bearer ${key}`, accept: "application/json" };
@@ -59,7 +76,7 @@ export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ stat
       headers,
       body,
       ...(next ? { next } : { cache: "no-store" as const }),
-      signal: AbortSignal.timeout(init.timeoutMs ?? 15000),
+      signal: AbortSignal.timeout(init.timeoutMs ?? (method === "GET" ? 20000 : 25000)),
     });
   } catch (e) {
     throw new FmsError(503, "unreachable", `The back office did not answer (${(e as Error).name}).`);

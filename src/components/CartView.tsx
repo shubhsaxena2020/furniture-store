@@ -20,7 +20,9 @@ export function usePricedCart(initial: PricedCartView | null, live = true) {
     setLoading(true);
     fetch("/api/cart", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ cart, live }), signal: ctl.signal })
       .then((r) => r.json())
-      .then((j: { priced: PricedCartView }) => setPriced(j.priced))
+      .then((j: { priced?: PricedCartView }) => {
+        if (j.priced) setPriced(j.priced);
+      })
       .catch(() => {})
       .finally(() => setLoading(false));
     return () => ctl.abort();

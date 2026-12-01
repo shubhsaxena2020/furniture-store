@@ -34,6 +34,7 @@ Every bug found while building, testing and hunting on desktop (1440 × 900 Chro
 | 28 | Accessibility | Footer phone/email links too close together for touch; listing cards' `h3` without an `h2`; sort select had no name on phones | Lighthouse | Larger tap targets, hidden "Products" heading, `aria-label` on the select. Accessibility 100 on all three pages |
 | 29 | Phone | Mobile menu was clipped to the header's 64 px (the sticky header's `backdrop-filter` becomes the containing block for its fixed overlay) | Phone walkthrough screenshots | Menu rendered in a portal on `<body>` |
 | 30 | Planner | Floor plan drew both bedside tables as one bar across the bed head | Phone walkthrough screenshots | Two separate tables, one each side |
+| 32 | Resilience | Right after a deploy (cold data cache) furniture-ms did not answer the catalogue request within 15 s: `/search` returned 500, checkout failed without a clear message, and a failed price check made the cart look empty | Final production E2E from GitHub (desktop) + Vercel logs | Idempotent GETs retry once with a 20 s timeout; cart and checkout APIs return a clear 503; search shows "Search is catching up"; a failed price check keeps the last cart; 4 unit tests for the client |
 | 31 | Automation | Verified, not a bug: abandoned checkout with consent → lead "Abandoned cart ₹3,299: 1 × Brass Table Lamp" in furniture-ms; webhooks `order.created` and `order.status_changed` delivered, signature verified, order page refreshed | Manual checks against production | — |
 
 ## Open issues

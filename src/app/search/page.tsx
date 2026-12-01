@@ -13,7 +13,19 @@ const EXAMPLES = ["almirah", "sofa cum bed", "king bed under 50k walnut", "palan
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const { q = "" } = await searchParams;
   const query = q.slice(0, 100);
-  const { products } = await getCatalog();
+  let products;
+  try {
+    ({ products } = await getCatalog());
+  } catch {
+    return (
+      <div className="mx-auto max-w-[1320px] px-4 pt-8 pb-10 md:px-6">
+        <h1 className="font-display text-4xl font-bold" style={{ fontStretch: "80%" }}>
+          Search is catching up
+        </h1>
+        <p className="mt-3 max-w-[60ch] text-graphite-2">Our catalogue service did not answer in time. Refresh in a moment, or browse a category from the menu.</p>
+      </div>
+    );
+  }
   const index = buildIndex(products);
   let engine = SEARCH_ENGINE;
   let effective = query;
