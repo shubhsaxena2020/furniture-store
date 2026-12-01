@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# No secrets in CI: the build reads the committed catalogue snapshot (tests/fixtures/products.json)
+# instead of furniture-ms. Order flows are tested against the live site (e2e-production.yml), where
+# the store's own API key lives only in Vercel.
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CATALOG_FIXTURE: "1"
+      STORE_SECRET: ci-only-store-secret-0123456789-abcdefghij
+      FMS_WEBHOOK_SECRET: ci-only-webhook-secret-0123456789
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npx next typegen && npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: E2E (Playwright, desktop + Pixel 7) against next start
+        env:
+          E2E_BASE_URL: http://localhost:3000
+        run: |
+          npx playwright install --with-deps chromium
+          (npx next start -p 3000 > server.log 2>&1 &)
+          npx wait-on -t 90000 http://localhost:3000/robots.txt || (cat server.log; exit 1)
+          npm run test:e2e
+      - name: Server log on failure
+        if: failure()
+        run: tail -200 server.log || true
+      - name: Upload Playwright traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

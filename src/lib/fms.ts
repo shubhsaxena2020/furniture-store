@@ -1,5 +1,16 @@
 import "server-only";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { ApiCategory, ApiErrorBody, ApiOrder, ApiProduct, ApiStock } from "./types";
+
+/**
+ * CI only: with CATALOG_FIXTURE=1 and no key, read the committed catalogue snapshot instead of the
+ * live API, so CI needs no secret. Production always has a key and never uses this.
+ */
+const useFixture = () => process.env.CATALOG_FIXTURE === "1" && !process.env.FMS_API_KEY;
+function fixture(): ApiProduct[] {
+  return JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", "products.json"), "utf8")) as ApiProduct[];
+}
 
 /**
  * Server-side client for the furniture-ms Website API v1. The key never reaches the browser:
@@ -69,6 +80,7 @@ export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ stat
 
 /** Every published product (paginated by cursor, 100 per call → 2 calls for the demo catalogue). */
 export async function fetchAllProducts(): Promise<ApiProduct[]> {
+  if (useFixture()) return fixture();
   const out: ApiProduct[] = [];
   let cursor: string | null = null;
   for (let i = 0; i < 20; i++) {
@@ -82,12 +94,24 @@ export async function fetchAllProducts(): Promise<ApiProduct[]> {
 }
 
 export async function fetchCategories(): Promise<ApiCategory[]> {
+  if (useFixture()) {
+    const seen = new Map<string, ApiCategory>();
+    for (const p of fixture()) if (!seen.has(p.category.slug)) seen.set(p.category.slug, { slug: p.category.slug, name: p.category.name, hsn: p.hsn, gst_rate: 18, warranty_months: p.warranty_months });
+    return [...seen.values()];
+  }
   return (await fmsFetch<{ data: ApiCategory[] }>("/categories", { tags: [CATALOG_TAG], revalidate: 3600 })).data.data;
 }
 
 /** Live availability (not cached): cart, checkout and the PDP refresh. */
 export async function fetchStock(skus: string[]): Promise<ApiStock[]> {
   if (!skus.length) return [];
+  if (useFixture()) {
+    const all = fixture().flatMap((p) => p.variants.map((v) => ({ v, p })));
+    return skus.map((sku) => {
+      const x = all.find((y) => y.v.sku === sku);
+      return x ? { sku, found: true, available: x.v.available, made_to_order: x.p.kind !== "stock", lead_days: x.p.lead_days, ships_in_days: x.v.available > 0 ? 2 : null } : { sku, found: false };
+    });
+  }
   const q = skus.slice(0, 100).map(encodeURIComponent).join(",");
   return (await fmsFetch<{ data: ApiStock[] }>(`/stock?sku=${q}`, { revalidate: false })).data.data;
 }

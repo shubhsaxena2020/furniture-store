@@ -58,7 +58,8 @@ describe("EMI", () => {
   });
   it("no EMI below ₹3,000; from-price is the 12-month plan", () => {
     expect(emiFrom(299900)).toBeNull();
-    expect(emiFrom(3299900)).toBe(emi(3299900, 14, 12));
+    expect(emiFrom(3299900)).toBe(Math.ceil(emi(3299900, 14, 12) / 100) * 100);
+    expect(emiFrom(3299900)! % 100).toBe(0); // shown in whole rupees
   });
   it("rejects zero months", () => expect(() => emi(100, 14, 0)).toThrow());
 });

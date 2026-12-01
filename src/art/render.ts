@@ -8,7 +8,7 @@ import { LINE, shade, type Pal } from "./palette";
 
 export type ArtInput = { type: string; w: number; d: number; h: number; pal: Pal; seed?: number; name?: string };
 export type View = "front" | "measured" | "plan";
-export type ArtOptions = { view?: View; draw?: boolean; aspect?: number; shadow?: boolean; label?: (inches: number) => string };
+export type ArtOptions = { view?: View; draw?: boolean; aspect?: number; shadow?: boolean; label?: (inches: number) => string; tight?: boolean; solid?: boolean };
 
 type Box = { minX: number; maxX: number; maxY: number };
 
@@ -805,6 +805,16 @@ export function renderArt(input: ArtInput, opts: ArtOptions = {}): { svg: string
   const scale = Math.max(contentW, contentH * 1.3) / 100;
   const measured = view === "measured" || view === "plan";
   if (measured) dims(pen, view === "plan" ? 0 : Math.max(b.minX, 0), view === "plan" ? a.w : Math.min(b.maxX, Math.max(a.w, b.maxX)), view === "plan" ? a.d : contentH, { w: a.w, h: a.h, d: a.d }, opts.label ?? defaultLabel, scale, view === "plan", pen.down);
+  if (opts.tight) {
+    const pad = scale * 1.5;
+    const sw0 = Math.max(contentW, contentH) / 300;
+    return {
+      svg: `<g stroke="${input.pal.line ?? LINE}" stroke-width="${f(sw0)}" stroke-linejoin="round" stroke-linecap="round">${pen.out.join("")}</g>`,
+      viewBox: `${f(b.minX - pad)} ${f(-contentH - pad)} ${f(contentW + 2 * pad)} ${f(contentH + 2 * pad)}`,
+      width: contentW + 2 * pad,
+      height: contentH + 2 * pad,
+    };
+  }
   const mx = contentW * 0.12 + (measured ? 34 * scale : 4 * scale);
   const mTop = contentH * 0.14 + 3 * scale;
   const mBottom = pen.down + (measured ? 16 * scale : 6 * scale);
@@ -824,7 +834,7 @@ export function renderArt(input: ArtInput, opts: ArtOptions = {}): { svg: string
   }
   const sw = vbW / 340;
   const shadow = opts.shadow !== false && view !== "plan" ? `<ellipse cx="${f((b.minX + b.maxX) / 2)}" cy="${f(sw * 1.5)}" rx="${f(contentW * 0.56)}" ry="${f(Math.max(contentH * 0.035, sw * 3))}" fill="#1d2433" fill-opacity=".09"/>` : "";
-  const body = measured && view === "measured" ? `<g opacity=".38">${pen.out.filter((s) => !s.startsWith('<g class="dim">')).join("")}</g>${pen.out.filter((s) => s.startsWith('<g class="dim">')).join("")}` : pen.out.join("");
+  const body = measured && view === "measured" ? `<g opacity="${opts.solid ? 1 : 0.38}">${pen.out.filter((s) => !s.startsWith('<g class="dim">')).join("")}</g>${pen.out.filter((s) => s.startsWith('<g class="dim">')).join("")}` : pen.out.join("");
   const viewBox = `${f(vbX)} ${f(vbY)} ${f(vbW)} ${f(vbH)}`;
   const svg = `${shadow}<g stroke="${input.pal.line ?? LINE}" stroke-width="${f(sw)}" stroke-linejoin="round" stroke-linecap="round">${body}</g>`;
   return { svg, viewBox, width: vbW, height: vbH };

@@ -12,3 +12,7 @@ test-results/
 *.tsbuildinfo
 next-env.d.ts
 lighthouse/*.json
+
+.vercel
+.env*
+!.env.example

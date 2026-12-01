@@ -7,7 +7,7 @@ export const SITE = {
   name: "Darukala Furniture",
   short: "Darukala",
   tagline: "Furniture made to measure in Kanpur",
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000")).replace(/\/$/, ""),
   legalName: "Darukala Furniture (DEMO business)",
   gstin: "09AAAAA0000A1Z5",
   phone: "+91 90000 10001",

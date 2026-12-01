@@ -45,7 +45,7 @@ export const EMI_MIN_PAISE = 300000; // ₹3,000
 export function emiPlans(pricePaise: number) {
   if (pricePaise < EMI_MIN_PAISE) return [];
   return EMI_TENURES.map((m) => {
-    const monthly = emi(pricePaise, EMI_RATE_PCT, m);
+    const monthly = Math.ceil(emi(pricePaise, EMI_RATE_PCT, m) / 100) * 100; // shown in whole rupees, rounded up
     return { months: m, monthly, interest: monthly * m - pricePaise, total: monthly * m };
   });
 }
