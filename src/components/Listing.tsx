@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./Icon";
 
 export type ListingItem = {
@@ -64,7 +63,6 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
   // Filters live in local state (instant), mirrored to the URL with history.replaceState (no server round-trip).
   const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
   const path = usePathname();
-  const reduce = useReducedMotion();
   const [sheet, setSheet] = useState(false);
 
   const sel = useMemo(() => Object.fromEntries(FACETS.map((f) => [f, (params.get(f) ?? "").split(",").filter(Boolean)])) as Record<Facet, string[]>, [params]);
@@ -174,15 +172,13 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
         </div>
         {active.length > 0 && (
           <ul className="mt-3 flex flex-wrap gap-2" aria-label="Active filters">
-            <AnimatePresence initial={false}>
               {active.map((a) => (
-                <motion.li key={`${a.f}:${a.v}`} layout={!reduce} initial={reduce ? false : { opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
+                <li key={`${a.f}:${a.v}`} className="pop">
                   <button type="button" onClick={() => toggle(a.f, a.v)} className="flex items-center gap-1 rounded-full border border-indigo/40 bg-indigo-wash px-3 py-1 text-sm text-indigo" aria-label={`Remove filter ${a.label}`}>
                     {a.label} <Icon name="close" size={14} />
                   </button>
-                </motion.li>
+                </li>
               ))}
-            </AnimatePresence>
             <li>
               <button type="button" onClick={() => update(Object.fromEntries(FACETS.map((f) => [f, []])))} className="px-2 py-1 text-sm underline">
                 Clear all
@@ -200,32 +196,20 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
         ) : (
           <>
           <h2 className="sr-only">Products</h2>
-          <motion.ul layout={!reduce} className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4" data-testid="product-grid">
-            <AnimatePresence initial={false} mode="popLayout">
-              {shown.map((it) => (
-                <motion.li key={it.slug} layout={!reduce} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                  {cards[it.slug]}
-                </motion.li>
-              ))}
-            </AnimatePresence>
-          </motion.ul>
+          <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4" data-testid="product-grid">
+            {shown.map((it) => (
+              <li key={it.slug} className="fade-in">
+                {cards[it.slug]}
+              </li>
+            ))}
+          </ul>
           </>
         )}
       </div>
-      <AnimatePresence>
         {sheet && (
-          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <div className="fade-in fixed inset-0 z-50 lg:hidden">
             <button type="button" aria-label="Close filters" className="absolute inset-0 bg-graphite/40" onClick={() => setSheet(false)} />
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Filters"
-              className="absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-lg bg-sheet"
-              initial={reduce ? false : { y: 60 }}
-              animate={{ y: 0 }}
-              exit={{ y: 60, opacity: 0 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div role="dialog" aria-modal="true" aria-label="Filters" className="slide-in-up absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-lg bg-sheet">
               <div className="flex items-center justify-between border-b border-rule px-5 py-3">
                 <p className="font-medium">Filters</p>
                 <button type="button" onClick={() => setSheet(false)} aria-label="Close filters" className="p-1">
@@ -238,10 +222,9 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
                   Show {shown.length} {shown.length === 1 ? "piece" : "pieces"}
                 </button>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StoreProvider } from "@/components/store-provider";
-import { CartDrawer } from "@/components/CartDrawer";
+import { CartDrawerLazy } from "@/components/CartDrawerLazy";
 import { JsonLd } from "@/components/JsonLd";
 import { organizationLd, websiteLd } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -40,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <Header />
           <main id="main">{children}</main>
           <Footer />
-          <CartDrawer />
+          <CartDrawerLazy />
         </StoreProvider>
         <JsonLd data={organizationLd()} />
         <JsonLd data={websiteLd()} />

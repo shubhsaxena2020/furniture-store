@@ -117,6 +117,80 @@ a {
   }
 }
 
+/* Route transition on client navigations */
+.page-enter {
+  animation: dk-page 0.22s var(--ease-out-soft) both;
+}
+@keyframes dk-page {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Small responses to actions */
+.pop {
+  animation: dk-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes dk-pop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+.fade-in {
+  animation: dk-fade-in 0.2s ease both;
+}
+@keyframes dk-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.slide-in-left {
+  animation: dk-slide-left 0.24s var(--ease-out-soft) both;
+}
+@keyframes dk-slide-left {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+.slide-in-up {
+  animation: dk-slide-up 0.26s var(--ease-out-soft) both;
+}
+@keyframes dk-slide-up {
+  from {
+    transform: translateY(60px);
+  }
+}
+
+/* Scroll-linked (CSS scroll-driven animations; without support the line is simply full) */
+@supports (animation-timeline: view()) {
+  .scroll-line-fill {
+    transform: scaleX(0);
+    animation: dk-grow linear both;
+    animation-timeline: view();
+    animation-range: entry 15% cover 55%;
+  }
+  .parallax {
+    animation: dk-parallax linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes dk-grow {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes dk-parallax {
+  from {
+    transform: translateY(18px);
+  }
+  to {
+    transform: translateY(-18px);
+  }
+}
+
 /* Hairline grid on drafting panels */
 .drafting {
   background-color: var(--color-sheet);
@@ -148,5 +222,10 @@ a {
   }
   .draw-in .dim {
     opacity: 1;
+  }
+  .scroll-line-fill,
+  .parallax {
+    animation: none !important;
+    transform: none !important;
   }
 }

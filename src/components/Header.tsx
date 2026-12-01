@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { NAV } from "@/lib/site";
 import { Icon } from "./Icon";
 import { useStore } from "./store-provider";
@@ -14,7 +13,6 @@ export function Header() {
   const { count, wishlist, ready } = useStore();
   const [menu, setMenu] = useState(false);
   const path = usePathname();
-  const reduce = useReducedMotion();
   // close the mobile menu on navigation
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) {
@@ -57,35 +55,18 @@ export function Header() {
           </Link>
           <Link href="/cart" className="relative p-2 hover:text-indigo" aria-label={`Cart, ${ready ? count : 0} items`} data-testid="cart-link">
             <Icon name="cart" />
-            <AnimatePresence>
-              {ready && count > 0 && (
-                <motion.span
-                  key={count}
-                  initial={reduce ? false : { scale: 0.4, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  transition={{ type: "spring", stiffness: 500, damping: 22 }}
-                  className="num absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-indigo px-1 text-[11px] font-semibold text-white"
-                  data-testid="cart-count"
-                >
-                  {count}
-                </motion.span>
-              )}
-            </AnimatePresence>
+            {ready && count > 0 && (
+              <span key={count} className="pop num absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-indigo px-1 text-[11px] font-semibold text-white" data-testid="cart-count">
+                {count}
+              </span>
+            )}
           </Link>
         </div>
       </div>
-      <AnimatePresence>
-        {menu && (
-          <motion.div className="fixed inset-0 z-50 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+      {menu && (
+          <div className="fade-in fixed inset-0 z-50 lg:hidden">
             <button type="button" aria-label="Close menu" className="absolute inset-0 bg-graphite/40" onClick={() => setMenu(false)} />
-            <motion.nav
-              aria-label="Menu"
-              className="absolute inset-y-0 left-0 flex w-[min(86vw,360px)] flex-col overflow-y-auto bg-sheet p-5"
-              initial={reduce ? false : { x: -40, opacity: 0 }}
-              animate={{ x: 0, opacity: 1 }}
-              exit={{ x: -40, opacity: 0 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <nav aria-label="Menu" className="slide-in-left absolute inset-y-0 left-0 flex w-[min(86vw,360px)] flex-col overflow-y-auto bg-sheet p-5">
               <div className="mb-6 flex items-center justify-between">
                 <span className="font-display text-2xl font-bold">Darukala</span>
                 <button type="button" className="p-2" aria-label="Close menu" onClick={() => setMenu(false)}>
@@ -119,10 +100,9 @@ export function Header() {
                   </li>
                 ))}
               </ul>
-            </motion.nav>
-          </motion.div>
+            </nav>
+          </div>
         )}
-      </AnimatePresence>
     </header>
   );
 }
