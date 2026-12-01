@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
 import { pickVariant } from "@/lib/catalog-model";
-import { ProductArt } from "@/components/Art";
+import { ArtImg } from "@/components/ArtImg";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 import { ScrollProgressLine } from "@/components/Reveal";
 
@@ -54,7 +54,9 @@ export default async function WorkshopPage() {
           {custom.map((p) => (
             <li key={p.slug}>
               <Link href={`/p/${p.slug}`} className="group block">
-                <ProductArt product={p} variant={pickVariant(p)} className="drafting aspect-[4/3] border border-rule-2 p-2" />
+                <span className="drafting block aspect-[4/3] border border-rule-2 p-2">
+                  <ArtImg slug={p.slug} sku={pickVariant(p).sku} alt="" />
+                </span>
                 <span className="mt-2 block text-sm font-medium group-hover:text-indigo">{p.name}</span>
               </Link>
             </li>

@@ -7,9 +7,9 @@ import { ROOMS, roomPieces } from "@/lib/rooms";
 import { SITE, STORES } from "@/lib/site";
 import { faqLd } from "@/lib/seo";
 import { HeroDrawing, type HeroVariant } from "@/components/HeroDrawing";
-import { ProductArt } from "@/components/Art";
+import { ArtImg } from "@/components/ArtImg";
 import { ProductCard } from "@/components/ProductCard";
-import { RoomScene } from "@/components/RoomScene";
+import { RoomImg } from "@/components/RoomScene";
 import { ScrollProgressLine } from "@/components/Reveal";
 import { JsonLd } from "@/components/JsonLd";
 
@@ -94,7 +94,11 @@ export default async function Home() {
             return (
               <li key={c.slug} className="bg-sheet">
                 <Link href={`/c/${c.slug}`} className="group flex h-full flex-col p-4 hover:bg-white">
-                  {rep && <ProductArt product={rep} variant={pickVariant(rep)} className="aspect-[4/3] w-full transition-transform duration-500 group-hover:-translate-y-1 motion-reduce:transition-none" title={c.title} />}
+                  {rep && (
+                    <span className="block aspect-[4/3] w-full transition-transform duration-500 group-hover:-translate-y-1 motion-reduce:transition-none">
+                      <ArtImg slug={rep.slug} sku={pickVariant(rep).sku} alt="" />
+                    </span>
+                  )}
                   <span className="mt-2 flex items-baseline justify-between gap-2">
                     <span className="font-display text-xl font-semibold group-hover:text-indigo">{c.title}</span>
                     <span lang="hi" className="font-deva text-sm text-muted">
@@ -176,7 +180,7 @@ export default async function Home() {
             return (
               <li key={r.slug}>
                 <Link href={`/rooms/${r.slug}`} className="group block">
-                  <RoomScene items={items} wall={r.wall} floor={r.floor} label={`Drawing of ${r.title.toLowerCase()}`} className="aspect-[16/10] w-full overflow-hidden border border-rule" />
+                  <RoomImg slug={r.slug} label={`Drawing of ${r.title.toLowerCase()}`} className="aspect-[16/10] w-full border border-rule" />
                   <p className="mt-3 font-display text-xl font-semibold group-hover:text-indigo">{r.title}</p>
                   <p className="text-sm text-graphite-2">{r.blurb}</p>
                   <p className="num mt-1 text-sm text-muted">

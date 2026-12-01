@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getCatalog } from "@/lib/catalog";
 import { formatINR } from "@/lib/money";
 import { ROOMS, roomPieces } from "@/lib/rooms";
-import { RoomScene } from "@/components/RoomScene";
+import { RoomImg } from "@/components/RoomScene";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
 
 export const revalidate = 600;
@@ -28,7 +28,7 @@ export default async function RoomsPage() {
           return (
             <li key={r.slug}>
               <Link href={`/rooms/${r.slug}`} className="group block">
-                <RoomScene items={items} wall={r.wall} floor={r.floor} label={`Drawing: ${r.title}`} className="aspect-[16/9] w-full overflow-hidden border border-rule" />
+                <RoomImg slug={r.slug} label={`Drawing: ${r.title}`} className="aspect-[16/9] w-full border border-rule" />
                 <p className="mt-3 flex items-baseline justify-between gap-3">
                   <span className="font-display text-2xl font-semibold group-hover:text-indigo">{r.title}</span>
                   <span lang="hi" className="font-deva text-sm text-muted">

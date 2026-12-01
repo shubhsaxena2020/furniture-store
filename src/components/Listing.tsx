@@ -163,7 +163,7 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
           </p>
           <label className="ml-auto flex items-center gap-2 text-sm">
             <span className="hidden sm:inline">Sort</span>
-            <select value={sort} onChange={(e) => update({ sort: e.target.value })} className="h-10 rounded border border-rule bg-sheet px-2 text-sm" data-testid="sort">
+            <select value={sort} onChange={(e) => update({ sort: e.target.value })} aria-label="Sort by" className="h-10 rounded border border-rule bg-sheet px-2 text-sm" data-testid="sort">
               {SORTS.map(([v, l]) => (
                 <option key={v} value={v}>
                   {l}
@@ -198,6 +198,8 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
             </button>
           </div>
         ) : (
+          <>
+          <h2 className="sr-only">Products</h2>
           <motion.ul layout={!reduce} className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4" data-testid="product-grid">
             <AnimatePresence initial={false} mode="popLayout">
               {shown.map((it) => (
@@ -207,6 +209,7 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
               ))}
             </AnimatePresence>
           </motion.ul>
+          </>
         )}
       </div>
       <AnimatePresence>

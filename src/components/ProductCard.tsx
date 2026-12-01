@@ -3,7 +3,7 @@ import Image from "next/image";
 import type { Product } from "@/lib/catalog-model";
 import { pickVariant } from "@/lib/catalog-model";
 import { emiFrom, formatINR } from "@/lib/money";
-import { ProductArt } from "./Art";
+import { ArtImg } from "./ArtImg";
 import { CardActions } from "./CardActions";
 
 export function Availability({ p, compact }: { p: Pick<Product, "ready" | "kind" | "lead_days">; compact?: boolean }) {
@@ -29,7 +29,7 @@ export function ProductCard({ p, priority, sku }: { p: Product; priority?: boole
         {p.images[0] ? (
           <Image src={p.images[0]} alt={`${p.name}, ${v.name}`} fill sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover" priority={priority} />
         ) : (
-          <ProductArt product={p} variant={v} className="h-full w-full p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
+          <ArtImg slug={p.slug} sku={v.sku} alt={`${p.name}${v.name !== "Standard" ? `, ${v.name}` : ""}, drawing`} priority={priority} className="p-3 transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none" />
         )}
       </Link>
       <CardActions slug={p.slug} name={p.name} />

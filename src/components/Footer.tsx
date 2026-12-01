@@ -10,12 +10,11 @@ export function Footer() {
             Darukala
           </p>
           <p className="mt-3 max-w-sm text-sm leading-relaxed">Furniture drawn, cut and polished in our Panki workshop in Kanpur, and sold at our Mall Road showroom.</p>
-          <p className="mt-4 text-sm">
-            <a href={SITE.phoneHref} className="hover:text-white">
+          <p className="mt-4 grid justify-items-start gap-1 text-sm">
+            <a href={SITE.phoneHref} className="inline-block py-1.5 hover:text-white">
               {SITE.phone}
             </a>
-            <br />
-            <a href={`mailto:${SITE.email}`} className="hover:text-white">
+            <a href={`mailto:${SITE.email}`} className="inline-block py-1.5 hover:text-white">
               {SITE.email}
             </a>
           </p>
