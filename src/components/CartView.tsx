@@ -84,7 +84,11 @@ export function CartView({ initial }: { initial: PricedCartView | null }) {
     <div className="grid gap-10 lg:grid-cols-[1fr_380px]">
       <ul className="divide-y divide-rule border-y border-rule" data-testid="cart-lines">
         <AnimatePresence initial={false}>
-          {priced.lines.map((l) => (
+          {priced.lines.map((l0) => {
+            // quantities come from the local cart (instant); prices from the server
+            const l = { ...l0, qty: store.cart.lines.find((x) => x.sku === l0.sku)?.qty ?? l0.qty };
+            if (!store.cart.lines.some((x) => x.sku === l0.sku) && store.ready) return null;
+            return (
             <motion.li key={l.sku} layout={!reduce} exit={reduce ? undefined : { opacity: 0, height: 0 }} className="flex gap-4 py-5">
               <Link href={`/p/${l.slug}?v=${l.sku}`} className="art drafting block size-24 shrink-0 border border-rule-2 sm:size-28">
                 <svg viewBox={l.art.viewBox} aria-hidden="true" dangerouslySetInnerHTML={{ __html: l.art.svg }} />
@@ -127,7 +131,8 @@ export function CartView({ initial }: { initial: PricedCartView | null }) {
                 </div>
               </div>
             </motion.li>
-          ))}
+            );
+          })}
         </AnimatePresence>
       </ul>
       <aside className="h-fit border border-rule bg-sheet p-5 lg:sticky lg:top-24" aria-label="Order summary">

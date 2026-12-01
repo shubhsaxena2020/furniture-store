@@ -33,8 +33,10 @@ test("product page SEO: one canonical, ProductGroup JSON-LD with INR offers, bre
   expect(group.hasVariant[0].offers.priceCurrency).toBe("INR");
   expect(group.hasVariant[0].offers.availability).toMatch(/schema.org\/(InStock|MadeToOrder|OutOfStock)/);
   expect(ld.find((x) => x["@type"] === "BreadcrumbList").itemListElement).toHaveLength(3);
-  await expect(page.getByRole("button", { name: "King, Walnut" }).or(page.getByRole("button", { name: "Walnut PU" })).first()).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText("Country of origin")).toBeVisible();
+  // ?v= preselects the variant: King + Walnut PU
+  await expect(page.getByTestId("opt-size").filter({ hasText: "King" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("opt-finish").filter({ hasText: "Walnut PU" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Country of origin", { exact: true })).toBeVisible();
 });
 
 test("sitemap and robots", async ({ request }) => {

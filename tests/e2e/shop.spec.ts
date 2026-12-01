@@ -11,7 +11,7 @@ const phone = () => `90000${String(Date.now()).slice(-5)}`;
 const created: { id: string; token: string }[] = [];
 
 test.afterAll(async ({ request }) => {
-  for (const o of created) await cancel(request, o.id, o.token).catch(() => 0);
+  for (const o of created) console.log(`e2e cleanup ${o.id}: cancel → ${await cancel(request, o.id, o.token).catch((e) => String(e))}`);
 });
 
 async function fillCheckout(page: Page, pin: string) {
@@ -62,6 +62,7 @@ test("browse, filter, buy with sandbox UPI, see it in furniture-ms, cancel", asy
   await expect(page).toHaveURL(/\/order\/[0-9a-f-]{36}\?t=.+&pay=upi/, { timeout: 60_000 });
   const o0 = fromUrl(page.url());
   created.push(o0);
+  console.log(`e2e order created ${o0.id}`);
   await expect(page.getByTestId("pay-panel")).toContainText("SANDBOX");
   await page.getByTestId("start-pay").click();
   await page.getByTestId("simulate-success").click();
@@ -100,6 +101,7 @@ test("made-to-order piece: advance payment, made-to-order line in the back offic
   await expect(page).toHaveURL(/pay=advance/, { timeout: 60_000 });
   const o0 = fromUrl(page.url());
   created.push(o0);
+  console.log(`e2e order created ${o0.id}`);
   await page.getByTestId("start-pay").click();
   await expect(page.getByTestId("pay-panel")).toContainText("₹5,000");
   await page.getByTestId("simulate-success").click();
@@ -130,6 +132,7 @@ test("pay on delivery; a quantity beyond stock is stopped before an order is cre
   await expect(page).toHaveURL(/\/order\/[0-9a-f-]{36}\?t=[^&]+$/, { timeout: 60_000 });
   const o0 = fromUrl(page.url());
   created.push(o0);
+  console.log(`e2e order created ${o0.id}`);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Thank you");
   await expect(page.getByTestId("pay-panel")).toHaveCount(0);
   const o = await getOrder(request, o0.id, o0.token);

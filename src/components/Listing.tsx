@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./Icon";
 
@@ -60,8 +60,9 @@ function matches(it: ListingItem, f: Facet, vals: string[]) {
 
 /** Client-side filters and sort over the category's products; the cards themselves are server-rendered. */
 export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; cards: Record<string, React.ReactNode>; typeLabels: Record<string, string> }) {
-  const params = useSearchParams();
-  const router = useRouter();
+  const initial = useSearchParams();
+  // Filters live in local state (instant), mirrored to the URL with history.replaceState (no server round-trip).
+  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
   const path = usePathname();
   const reduce = useReducedMotion();
   const [sheet, setSheet] = useState(false);
@@ -106,8 +107,9 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
       if (!s || (k === "sort" && s === "popular")) p.delete(k);
       else p.set(k, s);
     }
+    setParams(p);
     const q = p.toString();
-    router.replace(q ? `${path}?${q}` : path, { scroll: false });
+    window.history.replaceState(window.history.state, "", q ? `${path}?${q}` : path);
   };
   const toggle = (f: Facet, v: string) => update({ [f]: sel[f].includes(v) ? sel[f].filter((x) => x !== v) : [...sel[f], v] });
   const active = FACETS.flatMap((f) => sel[f].map((v) => ({ f, v, label: options[f].find((o) => o.v === v)?.label ?? v })));

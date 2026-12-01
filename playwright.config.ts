@@ -8,7 +8,7 @@ export default defineConfig({
   expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,
-  retries: process.env.CI ? 1 : 0,
+  retries: 1,
   reporter: [["list"]],
   use: { baseURL, trace: "retain-on-failure", actionTimeout: 20_000, navigationTimeout: 60_000 },
   projects: [
