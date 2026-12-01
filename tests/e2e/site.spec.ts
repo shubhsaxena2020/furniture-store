@@ -52,7 +52,7 @@ test("sitemap and robots", async ({ request }) => {
 test("room planner returns sets that fit, with a floor plan", async ({ page }) => {
   await page.goto("/planner");
   await page.getByRole("button", { name: "Find furniture that fits" }).click();
-  await expect(page.getByTestId("planner-results")).toContainText("Option 1");
+  await expect(page.getByTestId("planner-results")).toContainText("Option 1", { timeout: 45_000 }); // cold start of the back office
   await expect(page.getByRole("img", { name: "Floor plan for option 1" })).toBeVisible();
   await expect(page.getByTestId("planner-results")).toContainText("no AI model");
 });
@@ -83,7 +83,7 @@ test("contact form creates an enquiry in the back office", async ({ page }) => {
   await page.getByLabel("Mobile number").fill("9000099001");
   await page.getByLabel("What are you looking for?").fill("E2E test enquiry, please ignore");
   await page.getByRole("button", { name: "Send enquiry" }).click();
-  await expect(page.getByTestId("lead-done")).toContainText("Our team will call");
+  await expect(page.getByTestId("lead-done")).toContainText("Our team will call", { timeout: 45_000 });
 });
 
 test("legal pages are reachable from the footer", async ({ page }) => {
