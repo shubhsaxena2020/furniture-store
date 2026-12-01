@@ -102,7 +102,7 @@ export function OrderTracker({ initial, token, payMode, name, link }: { initial:
           </div>
           {!intent ? (
             <div className="mt-3">
-              <p className="text-sm text-graphite-2">No payment gateway is connected to this demo store. The next step shows a UPI QR built for a placeholder UPI ID, and buttons that simulate the bank's answer. No real money moves.</p>
+              <p className="text-sm text-graphite-2">No payment gateway is connected to this demo store. The next step shows a UPI QR built for a placeholder UPI ID, and buttons that simulate the bank&apos;s answer. No real money moves.</p>
               <button type="button" onClick={startPay} disabled={busy} className="mt-4 h-12 rounded bg-graphite px-6 font-medium text-white hover:bg-indigo disabled:opacity-60" data-testid="start-pay">
                 {busy ? "Preparing…" : "Show UPI QR"}
               </button>

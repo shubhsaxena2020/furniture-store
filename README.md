@@ -2,7 +2,7 @@
 
 The SEO-friendly, animated online store for **Darukala Furniture**, a **fictional** furniture business in Kanpur (Mall Road Showroom; Panki Workshop & Godown). It is the storefront of the back office **[furniture-ms](https://github.com/shubhsaxena2020/furniture-ms)** (roadmap project 4): the catalogue, live stock, customers, orders, payments and enquiries all live there and are reached **server-side only** through its Website API v1. The store has **no database of its own**.
 
-- **Live:** https://furniture-store-shubh-saxena-s-projects.vercel.app (Vercel, region `bom1`)
+- **Live:** https://furniture-store-seven-chi.vercel.app (Vercel, region `bom1`)
 - **Repo:** https://github.com/shubhsaxena2020/furniture-store (private)
 - Research: [research/RESEARCH.md](research/RESEARCH.md) · Plan: [docs/PLAN.md](docs/PLAN.md) · QA log: [docs/QA.md](docs/QA.md) · Comparison: [docs/COMPARISON.md](docs/COMPARISON.md) · Lighthouse: [docs/LIGHTHOUSE.md](docs/LIGHTHOUSE.md)
 - Stack: Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4, Motion, Zod, Vitest, Playwright, GitHub Actions. Same family as furniture-ms, restaurant-ms, gym-ms and myra-clinic-ms.

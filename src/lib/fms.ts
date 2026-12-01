@@ -7,7 +7,7 @@ import type { ApiCategory, ApiErrorBody, ApiOrder, ApiProduct, ApiStock } from "
  * CI only: with CATALOG_FIXTURE=1 and no key, read the committed catalogue snapshot instead of the
  * live API, so CI needs no secret. Production always has a key and never uses this.
  */
-const useFixture = () => process.env.CATALOG_FIXTURE === "1" && !process.env.FMS_API_KEY;
+const fixtureMode = () => process.env.CATALOG_FIXTURE === "1" && !process.env.FMS_API_KEY;
 function fixture(): ApiProduct[] {
   return JSON.parse(readFileSync(join(process.cwd(), "tests", "fixtures", "products.json"), "utf8")) as ApiProduct[];
 }
@@ -80,7 +80,7 @@ export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ stat
 
 /** Every published product (paginated by cursor, 100 per call → 2 calls for the demo catalogue). */
 export async function fetchAllProducts(): Promise<ApiProduct[]> {
-  if (useFixture()) return fixture();
+  if (fixtureMode()) return fixture();
   const out: ApiProduct[] = [];
   let cursor: string | null = null;
   for (let i = 0; i < 20; i++) {
@@ -94,7 +94,7 @@ export async function fetchAllProducts(): Promise<ApiProduct[]> {
 }
 
 export async function fetchCategories(): Promise<ApiCategory[]> {
-  if (useFixture()) {
+  if (fixtureMode()) {
     const seen = new Map<string, ApiCategory>();
     for (const p of fixture()) if (!seen.has(p.category.slug)) seen.set(p.category.slug, { slug: p.category.slug, name: p.category.name, hsn: p.hsn, gst_rate: 18, warranty_months: p.warranty_months });
     return [...seen.values()];
@@ -105,7 +105,7 @@ export async function fetchCategories(): Promise<ApiCategory[]> {
 /** Live availability (not cached): cart, checkout and the PDP refresh. */
 export async function fetchStock(skus: string[]): Promise<ApiStock[]> {
   if (!skus.length) return [];
-  if (useFixture()) {
+  if (fixtureMode()) {
     const all = fixture().flatMap((p) => p.variants.map((v) => ({ v, p })));
     return skus.map((sku) => {
       const x = all.find((y) => y.v.sku === sku);

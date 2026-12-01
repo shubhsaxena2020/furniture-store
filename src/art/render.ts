@@ -622,7 +622,10 @@ function custom(p: Pen, a: ArtInput) {
       p.rect(2, H * 0.45, W - 4, H * 0.32, "#F3E6C6");
       p.path(`M${W * 0.06} ${-(H * 0.77)}Q${W / 2} ${-(H * 1.02)} ${W * 0.94} ${-(H * 0.77)}Z`, pal.wood, "", [0, W, H]);
       p.circle(W / 2, H * 0.97, 1.4, "#B8903E");
-      for (const x of [W * 0.3, W * 0.7]) p.line(x, H * 0.77, x, H * 0.7, ` stroke="#B8903E"`), p.circle(x, H * 0.69, 1, "#B8903E");
+      for (const x of [W * 0.3, W * 0.7]) {
+        p.line(x, H * 0.77, x, H * 0.7, ` stroke="#B8903E"`);
+        p.circle(x, H * 0.69, 1, "#B8903E");
+      }
       p.ellipse(W / 2, H * 0.5, 2, 2.6, "#E0A228");
       return;
     }

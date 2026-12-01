@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./Icon";
 import { useVariant } from "./variant-context";
@@ -20,7 +20,8 @@ export function Gallery({ slides }: { slides: GallerySlides }) {
   const cur = list[Math.min(i, list.length - 1)];
   const touch = useRef<number | null>(null);
 
-  const go = useCallback((d: number) => setI((x) => (x + d + list.length) % list.length), [list.length]);
+  const n = list.length;
+  const go = (d: number) => setI((x) => (x + d + n) % n);
 
   useEffect(() => {
     if (!full) return;
@@ -35,7 +36,8 @@ export function Gallery({ slides }: { slides: GallerySlides }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [full, go]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- go only depends on the slide count
+  }, [full, n]);
 
   const render = (s: Slide, big = false) =>
     s.src ? (

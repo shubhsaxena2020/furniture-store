@@ -7,7 +7,7 @@ on:
     inputs:
       url:
         description: Base URL to test
-        default: https://furniture-store-shubh-saxena-s-projects.vercel.app
+        default: https://furniture-store-seven-chi.vercel.app
 
 jobs:
   e2e:

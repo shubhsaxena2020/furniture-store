@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { SITE, whatsappLink } from "@/lib/site";
 import { LeadForm } from "@/components/LeadForm";
 import { Breadcrumbs } from "@/components/Breadcrumbs";
@@ -47,9 +48,9 @@ export default function ContactPage() {
             <h2 className="font-semibold">Complaints</h2>
             <p className="text-graphite-2">
               Our grievance officer acknowledges every complaint within 48 hours and resolves it within a month:{" "}
-              <a href="/legal/grievance" className="text-indigo underline">
+              <Link href="/legal/grievance" className="text-indigo underline">
                 grievance officer
-              </a>
+              </Link>
               .
             </p>
           </div>

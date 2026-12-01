@@ -57,6 +57,15 @@ export function StoreProvider({ children, initialCart }: { children: React.React
   const [cartVersion, setVersion] = useState(0);
   const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  const push = useCallback((c: Cart) => {
+    if (syncTimer.current) clearTimeout(syncTimer.current);
+    syncTimer.current = setTimeout(() => {
+      fetch("/api/cart", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(c) })
+        .then(() => setVersion((v) => v + 1))
+        .catch(() => {});
+    }, 150);
+  }, []);
+
   useEffect(() => {
     const local = normalizeCart(read("dk_cart", null));
     const merged = mergeCarts(local, normalizeCart(initialCart ?? null));
@@ -69,21 +78,14 @@ export function StoreProvider({ children, initialCart }: { children: React.React
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const push = (c: Cart) => {
-    if (syncTimer.current) clearTimeout(syncTimer.current);
-    syncTimer.current = setTimeout(() => {
-      fetch("/api/cart", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(c) })
-        .then(() => setVersion((v) => v + 1))
-        .catch(() => {});
-    }, 150);
-  };
-
-  const commit = useCallback((next: Cart) => {
-    setCart(next);
-    write("dk_cart", next);
-    push(next);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const commit = useCallback(
+    (next: Cart) => {
+      setCart(next);
+      write("dk_cart", next);
+      push(next);
+    },
+    [push],
+  );
 
   const value = useMemo<Store>(
     () => ({
