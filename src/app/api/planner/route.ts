@@ -29,6 +29,11 @@ function floorPlan(W: number, L: number, items: Placed[]): { svg: string; viewBo
   }
   for (const it of items) {
     if (it.need === "mattress") continue;
+    if (it.need === "bedside") {
+      // two separate tables, one each side of the bed
+      for (const x of [it.rect.x, it.rect.x + it.rect.w - 18]) parts.push(`<rect x="${f(x)}" y="${f(it.rect.y)}" width="18" height="${f(it.rect.h)}" rx="1.5" fill="#B07A43" stroke="#26324A" stroke-width=".8"/>`);
+      continue;
+    }
     const fp = it.variant.footprint!;
     const w0 = it.need === "bedside" ? it.rect.w : fp.w;
     const d0 = it.need === "bedside" ? it.rect.h : fp.d;

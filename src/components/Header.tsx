@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { NAV } from "@/lib/site";
 import { Icon } from "./Icon";
 import { useStore } from "./store-provider";
@@ -63,7 +64,8 @@ export function Header() {
           </Link>
         </div>
       </div>
-      {menu && (
+      {menu &&
+        createPortal(
           <div className="fade-in fixed inset-0 z-50 lg:hidden">
             <button type="button" aria-label="Close menu" className="absolute inset-0 bg-graphite/40" onClick={() => setMenu(false)} />
             <nav aria-label="Menu" className="slide-in-left absolute inset-y-0 left-0 flex w-[min(86vw,360px)] flex-col overflow-y-auto bg-sheet p-5">
@@ -101,7 +103,8 @@ export function Header() {
                 ))}
               </ul>
             </nav>
-          </div>
+          </div>,
+          document.body,
         )}
     </header>
   );
