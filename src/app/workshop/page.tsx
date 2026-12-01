@@ -39,7 +39,7 @@ export default async function WorkshopPage() {
         {STAGES.map(([t, d, time], i) => (
           <li key={t} className="border-t border-rule pt-4">
             <p className="num text-sm text-indigo">
-              Stage {i + 1} · {time}
+              Stage {i + 1}, {time}
             </p>
             <h2 className="mt-1 font-display text-xl font-semibold">{t}</h2>
             <p className="mt-1 text-graphite-2">{d}</p>

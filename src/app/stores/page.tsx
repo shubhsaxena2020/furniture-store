@@ -27,7 +27,7 @@ function KanpurSketch() {
       <text x="108" y="130" fontSize="9" fill="#646A72">Panki Industrial Area</text>
       <circle cx="286" cy="96" r="7" fill="#E0A228" stroke="#23262B" />
       <text x="214" y="84" fontSize="11" fill="#23262B">Mall Road Showroom</text>
-      <text x="234" y="112" fontSize="9" fill="#646A72">Civil Lines</text>
+      <text x="298" y="112" fontSize="9" fill="#646A72">Civil Lines</text>
       <text x="300" y="210" fontSize="8" fill="#646A72">Sketch, not to scale</text>
     </svg>
   );
