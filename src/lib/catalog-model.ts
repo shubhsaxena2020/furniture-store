@@ -76,6 +76,7 @@ const TYPES: Record<string, TypeDef[]> = {
   decor: [
     { key: "cane-chair", label: "Lounge chair", re: /cane lounge/i, fp: [28, 30, 32] },
     { key: "bookshelf", label: "Bookshelf", re: /book shelf|bookshelf/i, fp: [30, 12, 60] },
+    { key: "bedside", label: "Bedside tables", re: /bedside/i, fp: [42, 16, 22] },
     { key: "side-table", label: "Side table", re: /side table/i, fp: [18, 18, 22] },
     { key: "quilt", label: "Quilt", re: /quilt/i },
     { key: "dohar", label: "Dohar", re: /dohar/i },
@@ -93,7 +94,6 @@ const TYPES: Record<string, TypeDef[]> = {
     { key: "bar-cabinet", label: "Bar cabinet", re: /bar cabinet/i, fp: [36, 18, 42] },
     { key: "study-table", label: "Study table", re: /study table/i, fp: [42, 22, 30] },
     { key: "rug", label: "Rug", re: /rug/i },
-    { key: "bedside", label: "Bedside tables", re: /bedside/i, fp: [18, 16, 22] },
     { key: "decor-other", label: "Decor", re: /.*/ },
   ],
   custom: [
