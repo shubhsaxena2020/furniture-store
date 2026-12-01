@@ -18,7 +18,7 @@ The SEO-friendly, animated online store for **Darukala Furniture**, a **fictiona
 - Search with Hindi/Hinglish synonyms (almirah → wardrobe, palang → bed, gadda → mattress, sofa cum bed…), typo correction, price/size/finish/seats/doors parsing, live suggestions in the header.
 - Room ideas (6 rooms drawn to scale with real pieces), room planner, style quiz, wishlist, compare (up to 4), store locator, contact, Instagram link-in-bio page, workshop page, 8 legal pages, OTP-less account (this device only) and order tracking.
 
-**Original artwork**: furniture-ms has no product photos, so every product is drawn by a procedural SVG renderer (`src/art/`) from its type, real dimensions and the variant's wood, fabric or colour: front elevation, measured drawing and top view. No brand's photos or look are used.
+**Original artwork**: furniture-ms has no product photos, so every product is drawn by a procedural SVG renderer (`src/art/`) from its type, real dimensions and the variant's wood, fabric or colour: front elevation, measured drawing and top view. Cards and room scenes load them as cached SVG files (`/art/p/<slug>/<sku>`, `/art/room/<room>`); the product gallery and the hero draw them inline. No brand's photos or look are used.
 
 **AI catalogue without a paid model** (every result names its engine): BM25 search with synonyms and typo correction; room planner (wall placement with keep-clear zones, floor-use cap, budget search, floor plan drawing); similar products (feature similarity) and complementary products (pairing rules, a King bed gets King mattresses); style quiz (weighted answers × product style vectors). Optional: `AI_BASE_URL`/`AI_API_KEY`/`AI_MODEL` let a model rewrite search queries; ranking stays deterministic.
 
@@ -47,8 +47,8 @@ Without a key, `CATALOG_FIXTURE=1` builds from the committed catalogue snapshot 
 
 ## Tests
 
-- `npm test`: Vitest unit tests for money/GST/EMI, cart maths, idempotent checkout against a fake furniture-ms (retries, parallel double-clicks, 409 out of stock), webhook HMAC, sealed cookies/tokens, the sandbox gateway, catalogue enrichment, delivery zones and dates, and all four AI engines on the real catalogue snapshot.
-- `npm run test:e2e`: Playwright on desktop Chrome and Pixel 7: browse → filter → PDP → variant → pincode → add to cart → checkout → sandbox UPI → the order verified in furniture-ms → cancelled; made-to-order advance; pay on delivery; stock limits; search, planner, quiz, wishlist/compare, SEO tags, sitemap/robots, legal pages, reduced motion, webhook rejection. Every test order is cancelled.
+- `npm test`: 70 Vitest unit tests for money/GST/EMI, cart maths, idempotent checkout against a fake furniture-ms (retries, parallel double-clicks, 409 out of stock), webhook HMAC, sealed cookies/tokens, the sandbox gateway, catalogue enrichment, delivery zones and dates, and all four AI engines on the real catalogue snapshot.
+- `npm run test:e2e`: 14 Playwright tests × 2 projects (desktop Chrome and Pixel 7): browse → filter → PDP → variant → pincode → add to cart → checkout → sandbox UPI → the order verified in furniture-ms → cancelled; made-to-order advance; pay on delivery; stock limits; search, planner, quiz, wishlist/compare, SEO tags, sitemap/robots, legal pages, reduced motion, webhook rejection. Every test order is cancelled.
 - CI (`.github/workflows/ci.yml`): lint, typecheck, unit, build, E2E on `next start` (order tests skip without a back office). `e2e-production.yml` runs the full suite, including real sandbox orders, against the live site from GitHub's network.
 
 ## Environment variables

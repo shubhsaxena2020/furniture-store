@@ -65,7 +65,7 @@ test("browse, filter, buy with sandbox UPI, see it in furniture-ms, cancel", asy
   console.log(`e2e order created ${o0.id}`);
   await expect(page.getByTestId("pay-panel")).toContainText("SANDBOX");
   await page.getByTestId("start-pay").click();
-  await page.getByTestId("simulate-success").click();
+  await page.getByTestId("simulate-success").click({ timeout: 45_000 }); // the intent reads the order live from the back office
   await expect(page.getByTestId("pay-message")).toContainText("recorded");
   await expect(page.getByTestId("balance")).toHaveText("₹0");
 
@@ -105,7 +105,7 @@ test("made-to-order piece: advance payment, made-to-order line in the back offic
   console.log(`e2e order created ${o0.id}`);
   await page.getByTestId("start-pay").click();
   await expect(page.getByTestId("pay-panel")).toContainText("₹5,000");
-  await page.getByTestId("simulate-success").click();
+  await page.getByTestId("simulate-success").click({ timeout: 45_000 }); // the intent reads the order live from the back office
   await expect(page.getByTestId("paid")).toHaveText("₹5,000");
   const o = await getOrder(request, o0.id, o0.token);
   expect(o.lines[0].kind).toBe("custom");
