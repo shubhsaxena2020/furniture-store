@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
 
 export type ListingItem = {
@@ -59,9 +59,15 @@ function matches(it: ListingItem, f: Facet, vals: string[]) {
 
 /** Client-side filters and sort over the category's products; the cards themselves are server-rendered. */
 export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; cards: Record<string, React.ReactNode>; typeLabels: Record<string, string> }) {
-  const initial = useSearchParams();
-  // Filters live in local state (instant), mirrored to the URL with history.replaceState (no server round-trip).
-  const [params, setParams] = useState(() => new URLSearchParams(initial.toString()));
+  // Filters live in local state (instant), mirrored to the URL with history.replaceState (no server
+  // round-trip). The server renders the unfiltered list (so it hydrates instead of client-rendering);
+  // a shared filtered URL is applied right after hydration.
+  const [params, setParams] = useState(() => new URLSearchParams());
+  useEffect(() => {
+    const q = window.location.search;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt filters from a shared URL once, after hydration
+    if (q) setParams(new URLSearchParams(q));
+  }, []);
   const path = usePathname();
   const [sheet, setSheet] = useState(false);
 

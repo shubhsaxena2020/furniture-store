@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 import { getCategories, getCategoryProducts } from "@/lib/catalog";
 import { CATEGORY_META } from "@/lib/site";
 import { formatINR } from "@/lib/money";
@@ -49,7 +48,6 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
   }));
   const cards = Object.fromEntries(products.map((p, i) => [p.slug, <ProductCard key={p.slug} p={p} priority={i < 2} />]));
   const typeLabels = Object.fromEntries(products.map((p) => [p.type, p.typeLabel]));
-  const sorted = [...products].sort((a, b) => b.popularity - a.popularity || a.from - b.from);
   return (
     <div className="mx-auto max-w-[1320px] px-4 pt-6 pb-10 md:px-6">
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: meta.title, path: `/c/${category}` }]} />
@@ -68,17 +66,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ categ
           {cat && ` GST ${cat.gst_rate}% is included in every price; warranty up to ${Math.round(cat.warranty_months / 12) || 1} ${cat.warranty_months >= 24 ? "years" : "year"}.`}
         </p>
       </header>
-      <Suspense
-        fallback={
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:ml-[280px] xl:grid-cols-4" data-testid="product-grid">
-            {sorted.map((p) => (
-              <li key={p.slug}>{cards[p.slug]}</li>
-            ))}
-          </ul>
-        }
-      >
-        <Listing items={items} cards={cards} typeLabels={typeLabels} />
-      </Suspense>
+      <Listing items={items} cards={cards} typeLabels={typeLabels} />
       {meta.guide.length > 0 && (
         <section aria-labelledby="guide" className="mt-20 max-w-[860px]">
           <h2 id="guide" className="font-display text-2xl font-semibold">
