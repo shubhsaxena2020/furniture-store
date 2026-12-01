@@ -1,0 +1,123 @@
+import "server-only";
+import type { ApiCategory, ApiErrorBody, ApiOrder, ApiProduct, ApiStock } from "./types";
+
+/**
+ * Server-side client for the furniture-ms Website API v1. The key never reaches the browser:
+ * this module is `server-only` and reads FMS_API_KEY from the environment at call time.
+ */
+
+export class FmsError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public details?: Record<string, unknown>,
+  ) {
+    super(message);
+  }
+}
+
+export const CATALOG_TAG = "catalog";
+export const orderTag = (id: string) => `order:${id}`;
+
+function config() {
+  const base = process.env.FMS_API_BASE ?? "https://furniture-ms-one.vercel.app/api/v1";
+  const key = process.env.FMS_API_KEY;
+  if (!key) throw new FmsError(503, "not_configured", "The store is not connected to the back office (FMS_API_KEY is not set).");
+  return { base: base.replace(/\/$/, ""), key };
+}
+
+type Init = { method?: "GET" | "POST"; body?: unknown; idempotencyKey?: string; revalidate?: number | false; tags?: string[]; timeoutMs?: number };
+
+export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ status: number; data: T; replayed: boolean }> {
+  const { base, key } = config();
+  const method = init.method ?? "GET";
+  const headers: Record<string, string> = { authorization: `Bearer ${key}`, accept: "application/json" };
+  let body: string | undefined;
+  if (method === "POST") {
+    headers["content-type"] = "application/json";
+    if (!init.idempotencyKey) throw new Error("POST to furniture-ms needs an Idempotency-Key");
+    headers["idempotency-key"] = init.idempotencyKey;
+    body = JSON.stringify(init.body ?? {});
+  }
+  const next = method === "GET" && init.revalidate !== false ? { revalidate: init.revalidate ?? 300, tags: init.tags ?? [] } : undefined;
+  let res: Response;
+  try {
+    res = await fetch(`${base}${path}`, {
+      method,
+      headers,
+      body,
+      ...(next ? { next } : { cache: "no-store" as const }),
+      signal: AbortSignal.timeout(init.timeoutMs ?? 15000),
+    });
+  } catch (e) {
+    throw new FmsError(503, "unreachable", `The back office did not answer (${(e as Error).name}).`);
+  }
+  const text = await res.text();
+  let json: unknown = null;
+  try {
+    json = text ? JSON.parse(text) : null;
+  } catch {
+    throw new FmsError(502, "bad_response", `Unexpected response from the back office (HTTP ${res.status}).`);
+  }
+  if (!res.ok) {
+    const e = (json as ApiErrorBody | null)?.error;
+    throw new FmsError(res.status, e?.code ?? "http_error", e?.message ?? `HTTP ${res.status}`, e?.details);
+  }
+  return { status: res.status, data: json as T, replayed: res.headers.get("idempotent-replayed") === "true" };
+}
+
+/** Every published product (paginated by cursor, 100 per call → 2 calls for the demo catalogue). */
+export async function fetchAllProducts(): Promise<ApiProduct[]> {
+  const out: ApiProduct[] = [];
+  let cursor: string | null = null;
+  for (let i = 0; i < 20; i++) {
+    const q: string = `/products?limit=100${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`;
+    const { data } = await fmsFetch<{ data: ApiProduct[]; next_cursor: string | null }>(q, { tags: [CATALOG_TAG] });
+    out.push(...data.data);
+    cursor = data.next_cursor;
+    if (!cursor) break;
+  }
+  return out;
+}
+
+export async function fetchCategories(): Promise<ApiCategory[]> {
+  return (await fmsFetch<{ data: ApiCategory[] }>("/categories", { tags: [CATALOG_TAG], revalidate: 3600 })).data.data;
+}
+
+/** Live availability (not cached): cart, checkout and the PDP refresh. */
+export async function fetchStock(skus: string[]): Promise<ApiStock[]> {
+  if (!skus.length) return [];
+  const q = skus.slice(0, 100).map(encodeURIComponent).join(",");
+  return (await fmsFetch<{ data: ApiStock[] }>(`/stock?sku=${q}`, { revalidate: false })).data.data;
+}
+
+export async function fetchOrder(id: string, fresh = false): Promise<ApiOrder> {
+  return (await fmsFetch<{ data: ApiOrder }>(`/orders/${encodeURIComponent(id)}`, fresh ? { revalidate: false } : { revalidate: 30, tags: [orderTag(id)] })).data.data;
+}
+
+export type OrderRequest = {
+  external_ref: string;
+  customer: { name: string; phone: string; email?: string; address?: string; city?: string; pincode?: string; state_code?: string; gstin?: string; marketing_ok?: boolean };
+  lines: { sku: string; qty: number }[];
+  delivery?: { address?: string; pincode?: string; preferred_date?: string };
+  notes?: string;
+};
+
+export async function createOrder(body: OrderRequest, idempotencyKey: string) {
+  return fmsFetch<ApiOrder>("/orders", { method: "POST", body, idempotencyKey, timeoutMs: 25000 });
+}
+
+export async function recordPayment(orderId: string, body: { mode: "upi" | "card" | "bank"; amount: number; reference: string }, idempotencyKey: string) {
+  return fmsFetch<{ receipt: string; amount: number; duplicate: boolean; order: ApiOrder }>(`/orders/${encodeURIComponent(orderId)}/payments`, { method: "POST", body, idempotencyKey });
+}
+
+export async function cancelOrder(orderId: string, reason: string, idempotencyKey: string) {
+  return fmsFetch<ApiOrder>(`/orders/${encodeURIComponent(orderId)}/cancel`, { method: "POST", body: { reason }, idempotencyKey });
+}
+
+export type LeadRequest = { name: string; phone: string; source: "website" | "instagram" | "whatsapp" | "other"; interest?: string; budget?: number; needed_by?: string; external_ref?: string };
+
+export async function createLead(body: LeadRequest, idempotencyKey: string) {
+  return fmsFetch<{ id: string; stage: string }>("/leads", { method: "POST", body, idempotencyKey });
+}
