@@ -36,3 +36,17 @@ All nine runs:
 | Never hide the first paint; drawings as cached SVG files | 79 | 72 | 81 | LCP 1.1–1.4 s; DOM down to 676–957 nodes |
 | CSS animations instead of the animation library on shared UI; cart drawer on demand | 76 | 75 | 82 | Less JavaScript on every page (scores varied with host load) |
 | Listing rendered on the server instead of client-rendering 24 cards | **82** | **80** | **82** | Removed a 1.1 s long task on category pages |
+
+## Phase 7 re-run (after the last changes, 1 Dec 2026, 16:45 IST)
+
+Same script, three runs per page, median shown. Accessibility and best practices stayed at 100, LCP and CLS improved slightly, and total blocking time rose with the laptop's load (other jobs were running), so performance landed just under the 80 target on two pages in this run:
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | CLS | TBT |
+|---|---|---|---|---|---|---|---|
+| Home | 80 | 100 | 100 | 92\* | 1.0 s | 0 | 830 ms |
+| Listing | 77 | 100 | 100 | 92\* | 1.0 s | 0 | 1,100 ms |
+| Product | 78 | 100 | 100 | 100 | 1.1 s | 0 | 1,000 ms |
+
+\* robots.txt fetch timeout inside Lighthouse, as above.
+
+Across the two final rounds, performance ranged 76–83 for the same code. The pages are within the target band, but this host cannot show a stable ≥ 80; a run from PageSpeed Insights (needs a free Google API key to avoid the 429) would give a cleaner number.
