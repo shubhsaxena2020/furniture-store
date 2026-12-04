@@ -285,6 +285,40 @@ test.describe("keyboard @desktop-only", () => {
     expect(unlabeled).toBe(0);
   });
 
+  test("checkout: a failed submit lists the invalid fields in a polite live region, as links that focus each field", async ({ page }) => {
+    await page.goto("/p/custom-study-table");
+    await page.getByTestId("add-to-cart").click();
+    await page.goto("/checkout");
+    const box = page.getByTestId("checkout-problems");
+    await expect(box).toHaveAttribute("aria-live", "polite");
+    await expect(box).toBeEmpty();
+    await page.getByTestId("place-order").click();
+    await expect(page).toHaveURL(/\/checkout/);
+    // name, mobile, address and pincode are empty (the city is pre-filled)
+    const links = box.getByRole("link");
+    await expect(links).toHaveText(["Full name is required", "Mobile number is required", "Address is required", "Pincode is required"]);
+    await expect(page.getByLabel("Full name")).toBeFocused();
+    await expect(page.getByLabel("Full name")).toHaveAttribute("aria-invalid", "true");
+    // each link moves focus to its field
+    await links.nth(1).click();
+    await expect(page.getByLabel("Mobile number")).toBeFocused();
+    await links.nth(3).click();
+    await expect(page.getByTestId("checkout-pincode")).toBeFocused();
+    // fixing a field removes it from the list; a wrong value is named with its rule
+    await page.getByLabel("Full name").fill("Priya Sharma");
+    await page.getByLabel("Mobile number").fill("12345");
+    await expect(links).toHaveText(["Mobile number is not valid (10-digit Indian mobile number)", "Address is required", "Pincode is required"]);
+    await expect(page.getByLabel("Full name")).not.toHaveAttribute("aria-invalid", "true");
+    // a second failed submit still blocks the order: no request is sent to the checkout API
+    let posted = false;
+    page.on("request", (r) => {
+      if (r.url().includes("/api/checkout")) posted = true;
+    });
+    await page.getByTestId("place-order").click();
+    await expect(page.getByLabel("Mobile number")).toBeFocused();
+    expect(posted).toBe(false);
+  });
+
   test("full purchase with the keyboard only", async ({ page, request }) => {
     test.skip(!canOrder(), "needs a store connected to furniture-ms");
     await page.goto("/p/custom-study-table");
@@ -330,6 +364,28 @@ test.describe("keyboard @desktop-only", () => {
 });
 
 test.describe("mobile keyboard @phone-only", () => {
+  test("search overlay: opens focused, traps focus, Escape and Close return focus to the Search button", async ({ page }) => {
+    await page.goto("/");
+    const open = page.getByRole("button", { name: "Search", exact: true });
+    const input = page.getByRole("combobox", { name: "Search furniture" });
+    await open.focus();
+    await page.keyboard.press("Enter");
+    await expect(input).toBeFocused();
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      expect(await focusInside(page, "form[role=search]")).toBe(true);
+    }
+    await page.keyboard.press("Escape");
+    await expect(input).toBeHidden();
+    await expect(open).toBeFocused();
+    // closing with the Close button also gives focus back
+    await open.click();
+    await expect(input).toBeFocused();
+    await page.getByRole("button", { name: "Close search" }).click();
+    await expect(input).toBeHidden();
+    await expect(open).toBeFocused();
+  });
+
   test("mobile menu: opens, traps focus, Escape closes and returns focus", async ({ page }) => {
     await page.goto("/");
     const open = page.getByRole("button", { name: "Open menu" });
