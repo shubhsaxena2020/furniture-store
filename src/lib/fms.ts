@@ -41,19 +41,34 @@ function config() {
 type Init = { method?: "GET" | "POST"; body?: unknown; idempotencyKey?: string; revalidate?: number | false; tags?: string[]; timeoutMs?: number };
 
 /**
+ * While `next build` runs, a back office that is down must be asked as little as possible: after one
+ * GET has failed for good (its single retry included), every later GET in the same process fails at
+ * once with that error, instead of each of the ~200 pages repeating the same failing calls.
+ * Never active at request time.
+ */
+let buildOutage: FmsError | null = null;
+const building = () => process.env.NEXT_PHASE === "phase-production-build";
+
+/**
  * GETs are idempotent, so a timeout or a 5xx from a cold back office is retried once. POSTs are not
  * retried here: the caller retries them with the same Idempotency-Key.
  */
 export async function fmsFetch<T>(path: string, init: Init = {}): Promise<{ status: number; data: T; replayed: boolean }> {
   const method = init.method ?? "GET";
   if (method !== "GET") return fmsFetchOnce<T>(path, init);
+  if (building() && buildOutage) throw buildOutage;
   try {
     return await fmsFetchOnce<T>(path, init);
   } catch (e) {
     const err = e as FmsError;
     if (!(err instanceof FmsError) || err.code === "not_configured" || (err.status < 500 && err.code !== "unreachable")) throw e;
     await new Promise((r) => setTimeout(r, 600));
-    return fmsFetchOnce<T>(path, init);
+    try {
+      return await fmsFetchOnce<T>(path, init);
+    } catch (e2) {
+      if (building() && e2 instanceof FmsError && (e2.status >= 500 || e2.code === "unreachable")) buildOutage = e2;
+      throw e2;
+    }
   }
 }
 

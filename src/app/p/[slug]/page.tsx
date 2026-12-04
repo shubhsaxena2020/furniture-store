@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCatalog, getProduct } from "@/lib/catalog";
+import { getCatalog, getProduct, getStaticProductParams } from "@/lib/catalog";
 import { pickVariant } from "@/lib/catalog-model";
 import { formatINR, inchesToCm } from "@/lib/money";
 import { abs, faqLd, productLd } from "@/lib/seo";
@@ -19,7 +19,7 @@ import { VariantProvider } from "@/components/variant-context";
 export const revalidate = 600;
 
 export async function generateStaticParams() {
-  return (await getCatalog()).products.map((p) => ({ slug: p.slug }));
+  return getStaticProductParams();
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

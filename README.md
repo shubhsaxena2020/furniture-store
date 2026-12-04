@@ -14,7 +14,7 @@ The SEO-friendly, animated online store for **Darukala Furniture**, a **fictiona
 **Shop**
 - Home with the one orchestrated animation: a real catalogue bed drawing itself (lines, dimensions, then wood), Queen/King toggle with the live API price.
 - 8 category pages (static + ISR) with filters (type, price band, size, finish/fabric, wood, availability), facet counts, sort, URL-synced state, mobile filter sheet, buying guides with FAQ markup.
-- 150 product pages (static + ISR): gallery (front drawing in the chosen finish, dimension drawing, top view; owner photos via `next/image` when furniture-ms has any) with hover lens and full-screen; variant swatches (`?v=SKU`); price incl. GST with the GST amount; MRP and % off; EMI plan table at a stated interest rate (never "no-cost"); live stock; pincode delivery date; made-to-order lead time and advance; custom-size quote; "will it fit" (door and wall); specs; dimensions in inches and cm; delivery/returns; legal declarations (seller, country of origin, MRP, HSN/GST, customer care); FAQ; "goes well with it" and similar products.
+- 150 product pages (the 12 bestsellers are prerendered at build time; every other product renders on first visit and is then cached, ISR every 10 minutes): gallery (front drawing in the chosen finish, dimension drawing, top view; owner photos via `next/image` when furniture-ms has any) with hover lens and full-screen; variant swatches (`?v=SKU`); price incl. GST with the GST amount; MRP and % off; EMI plan table at a stated interest rate (never "no-cost"); live stock; pincode delivery date; made-to-order lead time and advance; custom-size quote; "will it fit" (door and wall); specs; dimensions in inches and cm; delivery/returns; legal declarations (seller, country of origin, MRP, HSN/GST, customer care); FAQ; "goes well with it" and similar products.
 - Search with Hindi/Hinglish synonyms (almirah → wardrobe, palang → bed, gadda → mattress, sofa cum bed…), typo correction, price/size/finish/seats/doors parsing, live suggestions in the header.
 - Room ideas (6 rooms drawn to scale with real pieces), room planner, style quiz, wishlist, compare (up to 4), store locator, contact, Instagram link-in-bio page, workshop page, 8 legal pages, OTP-less account (this device only) and order tracking.
 
@@ -44,6 +44,8 @@ E2E_BASE_URL=http://localhost:3217 npm run test:e2e     # Playwright, desktop + 
 ```
 
 Without a key, `CATALOG_FIXTURE=1` builds from the committed catalogue snapshot (CI uses this, so CI needs no secret).
+
+**Gentle builds.** A production build reads the catalogue once (2 calls of 100 products plus the categories, shared through the fetch cache) and prerenders about 57 pages with 3 workers, so it does not load the back office. `node scripts/count-build-requests.mjs` builds against a local mock of the Website API and prints how many requests the build sent (`--delay 1500` simulates a slow back office, `--fail` one that is down, `--max N` makes it a check). If the back office cannot be reached, `generateStaticParams` returns no pages and once a read has failed (after its one retry) the other reads in that build worker fail at once instead of repeating the call.
 
 ## Tests
 

@@ -33,6 +33,10 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // A build prerenders only ~57 pages and they all read one cached catalogue. A few workers are plenty, and
+  // they keep the number of simultaneous calls to the back office small (the default is one worker per CPU
+  // core and 8 concurrent pages in each).
+  experimental: { cpus: 3, staticGenerationMaxConcurrency: 4 },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: fmsHost, pathname: "/api/v1/images/**" }],

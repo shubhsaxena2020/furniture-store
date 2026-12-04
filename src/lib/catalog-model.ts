@@ -247,3 +247,14 @@ export function pickVariant(p: Product, sku?: string | null): Variant {
 }
 
 export const leadText = (p: Pick<Product, "lead_days">) => `Made to order in about ${p.lead_days} days`;
+
+/** Product pages prerendered at build time; every other product renders on demand and is then cached (ISR). */
+export const PRERENDER_PRODUCT_COUNT = 12;
+
+/** The slugs worth prerendering: bestsellers and deepest stock first (the same order as the "popular" sort), ties by slug so builds are repeatable. */
+export function prerenderSlugs(products: Pick<Product, "slug" | "popularity">[], count = PRERENDER_PRODUCT_COUNT): string[] {
+  return [...products]
+    .sort((a, b) => b.popularity - a.popularity || a.slug.localeCompare(b.slug))
+    .slice(0, count)
+    .map((p) => p.slug);
+}
