@@ -58,7 +58,7 @@ export function LeadForm({
       </label>
       <label className="grid gap-1 text-sm">
         Mobile number
-        <input name="phone" required inputMode="tel" autoComplete="tel" pattern="[0-9 +()-]{10,16}" placeholder="10-digit mobile" className="h-11 rounded border border-rule bg-sheet px-3 text-base" />
+        <input name="phone" required inputMode="tel" autoComplete="tel" pattern="[0-9 +\(\)\-]{10,16}" placeholder="10-digit mobile" className="h-11 rounded border border-rule bg-sheet px-3 text-base" />
       </label>
       {showMessage && (
         <label className={`grid gap-1 text-sm ${compact ? "" : "sm:col-span-2"}`}>
