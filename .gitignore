@@ -16,3 +16,4 @@ lighthouse/*.json
 .vercel
 .env*
 !.env.example
+.build-catalog/

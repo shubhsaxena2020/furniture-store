@@ -13,6 +13,25 @@ function fixture(): ApiProduct[] {
 }
 
 /**
+ * While `next build` runs, products and categories come from the snapshot that
+ * scripts/snapshot-catalog.mjs fetched once before the build, so build workers never call the back
+ * office in parallel. Request time (and ISR) always uses the live API.
+ */
+type BuildSnapshot = { products: ApiProduct[]; categories: ApiCategory[] };
+let snapshot: BuildSnapshot | null | undefined;
+function buildSnapshot(): BuildSnapshot | null {
+  if (process.env.NEXT_PHASE !== "phase-production-build") return null;
+  if (snapshot === undefined) {
+    try {
+      snapshot = JSON.parse(readFileSync(join(process.cwd(), ".build-catalog", "catalog.json"), "utf8")) as BuildSnapshot;
+    } catch {
+      snapshot = null;
+    }
+  }
+  return snapshot;
+}
+
+/**
  * Server-side client for the furniture-ms Website API v1. The key never reaches the browser:
  * this module is `server-only` and reads FMS_API_KEY from the environment at call time.
  */
@@ -113,6 +132,8 @@ async function fmsFetchOnce<T>(path: string, init: Init = {}): Promise<{ status:
 /** Every published product (paginated by cursor, 100 per call → 2 calls for the demo catalogue). */
 export async function fetchAllProducts(): Promise<ApiProduct[]> {
   if (fixtureMode()) return fixture();
+  const snap = buildSnapshot();
+  if (snap) return snap.products;
   const out: ApiProduct[] = [];
   let cursor: string | null = null;
   for (let i = 0; i < 20; i++) {
@@ -131,6 +152,8 @@ export async function fetchCategories(): Promise<ApiCategory[]> {
     for (const p of fixture()) if (!seen.has(p.category.slug)) seen.set(p.category.slug, { slug: p.category.slug, name: p.category.name, hsn: p.hsn, gst_rate: 18, warranty_months: p.warranty_months });
     return [...seen.values()];
   }
+  const snap = buildSnapshot();
+  if (snap) return snap.categories;
   return (await fmsFetch<{ data: ApiCategory[] }>("/categories", { tags: [CATALOG_TAG], revalidate: 3600 })).data.data;
 }
 

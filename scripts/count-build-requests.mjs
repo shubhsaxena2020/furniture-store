@@ -1,4 +1,4 @@
-// Counts how many requests `next build` sends to the back office.
+// Counts how many requests `npm run build` (catalogue snapshot + next build) sends to the back office.
 //
 // Starts a throwaway local mock of the furniture-ms Website API that serves the committed catalogue
 // snapshot (tests/fixtures/products.json), points FMS_API_BASE at it with a dummy key, runs the
@@ -47,7 +47,7 @@ const server = createServer(async (req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const port = server.address().port;
 const code = await new Promise((resolve) => {
-  const child = spawn("npx", ["next", "build"], {
+  const child = spawn("npm", ["run", "build"], {
     cwd: root,
     shell: true,
     stdio: ["ignore", "inherit", "inherit"],
