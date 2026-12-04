@@ -130,11 +130,8 @@ function SearchBox() {
   const [q, setQ] = useState("");
   const [items, setItems] = useState<Suggestion[]>([]);
   const [active, setActive] = useState(-1);
-  const input = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (open) input.current?.focus();
-  }, [open]);
+  // On a phone the open search is a full-width overlay: trap focus, close on Escape, and give focus back to the Search button.
+  const form = useDialog<HTMLFormElement>(open, () => setOpen(false));
 
   useEffect(() => {
     const t = q.trim();
@@ -169,6 +166,7 @@ function SearchBox() {
         <Icon name="search" />
       </button>
       <form
+        ref={form}
         role="search"
         onSubmit={go}
         className={`${open ? "fixed inset-x-0 top-0 z-50 flex h-16 items-center gap-2 border-b border-rule bg-sheet px-4" : "hidden"} md:static md:flex md:h-auto md:border-0 md:bg-transparent md:p-0`}
@@ -179,7 +177,6 @@ function SearchBox() {
         <div className="relative w-full md:w-60 xl:w-72">
           <Icon name="search" size={18} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
           <input
-            ref={input}
             id="q"
             name="q"
             type="search"
@@ -189,7 +186,6 @@ function SearchBox() {
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") setActive((a) => Math.min(a + 1, shown.length - 1));
               else if (e.key === "ArrowUp") setActive((a) => Math.max(a - 1, -1));
-              else if (e.key === "Escape") setOpen(false);
             }}
             placeholder="Try “almirah” or “king bed under 50k”"
             className="h-10 w-full rounded border border-rule bg-sheet pr-3 pl-9 text-[0.9375rem] placeholder:text-muted focus:border-indigo focus:outline-none"
