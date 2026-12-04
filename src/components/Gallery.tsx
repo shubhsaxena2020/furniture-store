@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Icon } from "./Icon";
 import { useVariant } from "./variant-context";
+import { useDialog } from "./use-dialog";
 
 export type Slide = { key: string; label: string; svg?: string; viewBox?: string; src?: string; alt: string };
 export type GallerySlides = { bySku: Record<string, Slide[]>; photos: Slide[] };
@@ -20,13 +21,13 @@ export function Gallery({ slides }: { slides: GallerySlides }) {
   const cur = list[Math.min(i, list.length - 1)];
   const touch = useRef<number | null>(null);
 
+  const fullRef = useDialog<HTMLDivElement>(full, () => setFull(false));
   const n = list.length;
   const go = (d: number) => setI((x) => (x + d + n) % n);
 
   useEffect(() => {
     if (!full) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setFull(false);
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
     };
@@ -39,12 +40,12 @@ export function Gallery({ slides }: { slides: GallerySlides }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- go only depends on the slide count
   }, [full, n]);
 
-  const render = (s: Slide, big = false) =>
+  const render = (s: Slide, big = false, decorative = false) =>
     s.src ? (
-      <Image src={s.src} alt={s.alt} fill sizes={big ? "100vw" : "(max-width: 1024px) 100vw, 55vw"} className="object-contain" />
+      <Image src={s.src} alt={decorative ? "" : s.alt} fill sizes={big ? "100vw" : "(max-width: 1024px) 100vw, 55vw"} className="object-contain" />
     ) : (
       <span className="art block h-full w-full">
-        <svg viewBox={s.viewBox} role="img" aria-label={s.alt} dangerouslySetInnerHTML={{ __html: s.svg ?? "" }} />
+        <svg viewBox={s.viewBox} {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": s.alt })} dangerouslySetInnerHTML={{ __html: s.svg ?? "" }} />
       </span>
     );
 
@@ -92,18 +93,18 @@ export function Gallery({ slides }: { slides: GallerySlides }) {
             <button
               type="button"
               onClick={() => setI(j)}
-              aria-label={`Show ${s.label}`}
               aria-current={j === i}
               className={`drafting relative block h-16 w-20 overflow-hidden border p-1 ${j === i ? "border-indigo ring-1 ring-indigo" : "border-rule hover:border-indigo/50"}`}
             >
-              {render(s)}
+              <span className="sr-only">Show {s.label}</span>
+              {render(s, false, true)}
             </button>
           </li>
         ))}
       </ul>
       <AnimatePresence>
         {full && (
-          <motion.div role="dialog" aria-modal="true" aria-label="Full-screen view" className="fixed inset-0 z-[60] flex flex-col bg-sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div ref={fullRef} role="dialog" aria-modal="true" aria-label="Full-screen view" className="fixed inset-0 z-[60] flex flex-col bg-sheet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="flex items-center justify-between border-b border-rule px-4 py-3">
               <p className="text-sm">{cur.label}</p>
               <button type="button" aria-label="Close" className="p-2" onClick={() => setFull(false)}>

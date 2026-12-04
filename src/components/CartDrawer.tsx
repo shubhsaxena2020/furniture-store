@@ -7,6 +7,7 @@ import { formatINR } from "@/lib/money";
 import type { PricedCartView } from "@/lib/cart-server";
 import { Icon } from "./Icon";
 import { useStore } from "./store-provider";
+import { useDialog } from "./use-dialog";
 
 /** Slides in after "Add to cart": what was added, the cart total, and the way to checkout. */
 export function CartDrawer() {
@@ -26,12 +27,7 @@ export function CartDrawer() {
     return () => ctl.abort();
   }, [drawer.open, cart]);
 
-  useEffect(() => {
-    if (!drawer.open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeDrawer();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [drawer.open, closeDrawer]);
+  const dialog = useDialog<HTMLElement>(drawer.open, closeDrawer);
 
   const added = priced?.lines.find((l) => l.sku === drawer.sku);
 
@@ -41,6 +37,7 @@ export function CartDrawer() {
         <motion.div className="fixed inset-0 z-50" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
           <button type="button" aria-label="Close" className="absolute inset-0 bg-graphite/35" onClick={closeDrawer} />
           <motion.aside
+            ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-label="Added to cart"

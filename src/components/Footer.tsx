@@ -78,7 +78,7 @@ export function Footer() {
             </a>
             . This is a demonstration store for a fictional brand: payments run in test mode and no order is delivered.
           </p>
-          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+          <ul className="flex flex-wrap gap-x-4">
             {[
               ["/legal/seller", "Seller details"],
               ["/legal/grievance", "Grievance officer"],
@@ -87,7 +87,7 @@ export function Footer() {
               ["/legal/cancellation", "Cancellation"],
             ].map(([h, l]) => (
               <li key={h}>
-                <Link href={h} className="hover:text-white">
+                <Link href={h} className="inline-block py-1.5 hover:text-white">
                   {l}
                 </Link>
               </li>

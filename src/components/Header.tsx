@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { NAV } from "@/lib/site";
 import { Icon } from "./Icon";
 import { useStore } from "./store-provider";
+import { useDialog } from "./use-dialog";
 
 type Suggestion = { slug: string; name: string; price: string; type: string };
 
@@ -14,6 +15,15 @@ export function Header() {
   const { count, wishlist, ready } = useStore();
   const [menu, setMenu] = useState(false);
   const path = usePathname();
+  // announce cart changes (not the first load) to screen readers
+  const [cartNote, setCartNote] = useState("");
+  const prevCount = useRef<number | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (prevCount.current !== null && prevCount.current !== count) setCartNote(`Cart updated: ${count} ${count === 1 ? "item" : "items"}`);
+    prevCount.current = count;
+  }, [count, ready]);
+  const menuRef = useDialog<HTMLElement>(menu, () => setMenu(false));
   // close the mobile menu on navigation
   const [lastPath, setLastPath] = useState(path);
   if (lastPath !== path) {
@@ -26,13 +36,14 @@ export function Header() {
         <button type="button" className="-ml-1 p-2 lg:hidden" aria-label="Open menu" aria-expanded={menu} onClick={() => setMenu(true)}>
           <Icon name="menu" />
         </button>
-        <Link href="/" className="flex shrink-0 items-baseline gap-2" aria-label="Darukala Furniture, home">
+        <Link href="/" className="flex shrink-0 items-baseline gap-2">
           <span className="font-display text-[1.6rem] leading-none font-bold tracking-tight" style={{ fontStretch: "80%" }}>
             Darukala
           </span>
           <span lang="hi" className="hidden font-deva text-sm text-muted sm:inline">
             दारुकला
           </span>
+          <span className="sr-only">Furniture, home</span>
         </Link>
         <nav aria-label="Categories" className="hidden min-w-0 flex-1 lg:block">
           <ul className="flex items-center gap-5 text-[0.9375rem]">
@@ -62,13 +73,16 @@ export function Header() {
               </span>
             )}
           </Link>
+          <span className="sr-only" role="status" aria-live="polite" data-testid="cart-count-live">
+            {cartNote}
+          </span>
         </div>
       </div>
       {menu &&
         createPortal(
           <div className="fade-in fixed inset-0 z-50 lg:hidden">
             <button type="button" aria-label="Close menu" className="absolute inset-0 bg-graphite/40" onClick={() => setMenu(false)} />
-            <nav aria-label="Menu" className="slide-in-left absolute inset-y-0 left-0 flex w-[min(86vw,360px)] flex-col overflow-y-auto bg-sheet p-5">
+            <nav ref={menuRef} aria-label="Menu" className="slide-in-left absolute inset-y-0 left-0 flex w-[min(86vw,360px)] flex-col overflow-y-auto bg-sheet p-5">
               <div className="mb-6 flex items-center justify-between">
                 <span className="font-display text-2xl font-bold">Darukala</span>
                 <button type="button" className="p-2" aria-label="Close menu" onClick={() => setMenu(false)}>

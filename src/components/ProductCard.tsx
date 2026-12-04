@@ -50,7 +50,10 @@ export function ProductCard({ p, priority, sku }: { p: Product; priority?: boole
           </span>
           {p.fromMrp > p.from && (
             <>
-              <s className="text-sm text-muted">{formatINR(p.fromMrp)}</s>
+              <s className="text-sm text-muted">
+                <span className="sr-only">MRP </span>
+                {formatINR(p.fromMrp)}
+              </s>
               <span className="text-xs text-marigold-ink">{p.maxPctOff}% off</span>
             </>
           )}

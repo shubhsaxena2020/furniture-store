@@ -109,7 +109,7 @@ export function OrderTracker({ initial, token, payMode, name, link }: { initial:
             </div>
           ) : (
             <div className="mt-4 grid gap-6 sm:grid-cols-[220px_1fr]">
-              <div className="w-[220px] border border-rule bg-white p-2" aria-label="UPI QR code (sandbox)" dangerouslySetInnerHTML={{ __html: intent.qr }} />
+              <div role="img" className="w-[220px] border border-rule bg-white p-2" aria-label="UPI QR code (sandbox)" dangerouslySetInnerHTML={{ __html: intent.qr }} />
               <div className="text-sm">
                 <p>
                   Scan with any UPI app, or{" "}

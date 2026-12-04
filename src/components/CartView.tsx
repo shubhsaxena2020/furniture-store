@@ -92,7 +92,7 @@ export function CartView({ initial }: { initial: PricedCartView | null }) {
             if (!store.cart.lines.some((x) => x.sku === l0.sku) && store.ready) return null;
             return (
             <motion.li key={l.sku} layout={!reduce} exit={reduce ? undefined : { opacity: 0, height: 0 }} className="flex gap-4 py-5">
-              <Link href={`/p/${l.slug}?v=${l.sku}`} className="art drafting block size-24 shrink-0 border border-rule-2 sm:size-28">
+              <Link href={`/p/${l.slug}?v=${l.sku}`} aria-hidden="true" tabIndex={-1} className="art drafting block size-24 shrink-0 border border-rule-2 sm:size-28">
                 <svg viewBox={l.art.viewBox} aria-hidden="true" dangerouslySetInnerHTML={{ __html: l.art.svg }} />
               </Link>
               <div className="min-w-0 flex-1">

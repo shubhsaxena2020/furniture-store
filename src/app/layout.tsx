@@ -38,7 +38,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             Demo store for a fictional brand. Payments are in test mode and orders are not delivered.
           </p>
           <Header />
-          <main id="main">{children}</main>
+          <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           <Footer />
           <CartDrawerLazy />
         </StoreProvider>

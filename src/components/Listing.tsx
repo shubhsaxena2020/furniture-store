@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Icon } from "./Icon";
+import { useDialog } from "./use-dialog";
 
 export type ListingItem = {
   slug: string;
@@ -70,6 +71,7 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
   }, []);
   const path = usePathname();
   const [sheet, setSheet] = useState(false);
+  const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
 
   const sel = useMemo(() => Object.fromEntries(FACETS.map((f) => [f, (params.get(f) ?? "").split(",").filter(Boolean)])) as Record<Facet, string[]>, [params]);
   const sort = (params.get("sort") ?? "popular") as (typeof SORTS)[number][0];
@@ -215,7 +217,7 @@ export function Listing({ items, cards, typeLabels }: { items: ListingItem[]; ca
         {sheet && (
           <div className="fade-in fixed inset-0 z-50 lg:hidden">
             <button type="button" aria-label="Close filters" className="absolute inset-0 bg-graphite/40" onClick={() => setSheet(false)} />
-            <div role="dialog" aria-modal="true" aria-label="Filters" className="slide-in-up absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-lg bg-sheet">
+            <div ref={sheetRef} role="dialog" aria-modal="true" aria-label="Filters" className="slide-in-up absolute inset-x-0 bottom-0 flex max-h-[85dvh] flex-col rounded-t-lg bg-sheet">
               <div className="flex items-center justify-between border-b border-rule px-5 py-3">
                 <p className="font-medium">Filters</p>
                 <button type="button" onClick={() => setSheet(false)} aria-label="Close filters" className="p-1">
