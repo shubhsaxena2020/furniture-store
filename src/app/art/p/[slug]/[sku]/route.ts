@@ -1,5 +1,12 @@
-import { getProduct } from "@/lib/catalog";
+import { getArtParams, getProduct } from "@/lib/catalog";
 import { productSvg } from "@/art/product-art";
+
+// Static: every drawing is built from the catalogue snapshot at build time, so live traffic never
+// reaches the back office through this route. A product added after the deploy renders once on first
+// request and is then cached until the next deploy.
+export const dynamic = "force-static";
+export const revalidate = false;
+export const generateStaticParams = getArtParams;
 
 /** A product drawing as a cacheable SVG file (cards and tiles use <img>, keeping the page DOM small). */
 export async function GET(_: Request, { params }: { params: Promise<{ slug: string; sku: string }> }) {

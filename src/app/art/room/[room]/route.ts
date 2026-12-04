@@ -2,6 +2,11 @@ import { getCatalog } from "@/lib/catalog";
 import { ROOMS, roomPieces } from "@/lib/rooms";
 import { roomSceneSvg } from "@/components/RoomScene";
 
+// Static, built from the catalogue snapshot at build time (see /art/p/[slug]/[sku]).
+export const dynamic = "force-static";
+export const revalidate = false;
+export const generateStaticParams = async () => ROOMS.map((r) => ({ room: r.slug }));
+
 /** A drawn room as a cacheable SVG file. */
 export async function GET(_: Request, { params }: { params: Promise<{ room: string }> }) {
   const { room } = await params;

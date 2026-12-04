@@ -31,6 +31,21 @@ export async function getCategoryProducts(slug: string) {
 }
 
 /**
+ * `generateStaticParams` for /art/p/[slug]/[sku]: every drawing is prerendered from the build-time
+ * catalogue snapshot. A page full of product cards loads dozens of these at once; rendered on demand,
+ * each request fetched the catalogue on its own and together they exhausted the back office's
+ * database connections (4 Dec 2026).
+ */
+export async function getArtParams(): Promise<{ slug: string; sku: string }[]> {
+  try {
+    return (await getCatalog()).products.flatMap((p) => p.variants.map((v) => ({ slug: p.slug, sku: v.sku })));
+  } catch (e) {
+    if (e instanceof FmsError) return [];
+    throw e;
+  }
+}
+
+/**
  * `generateStaticParams` for /p/[slug]: only a small set is prerendered at build time, so a build
  * does not hammer the back office. If the back office cannot be reached the build still succeeds
  * with no prerendered products (every page then renders on demand). Request-time reads are unaffected.
